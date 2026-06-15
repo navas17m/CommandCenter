@@ -52,6 +52,83 @@ h2, h3 { color: #1E293B !important; font-weight: 700 !important; }
 hr { border-color: #E2E8F0 !important; margin: 20px 0 !important; }
 .stCaption, [data-testid="stCaptionContainer"] p { color: #64748B !important; font-size: 12px !important; }
 #MainMenu, footer, header { visibility: hidden; }
+
+/* ── Login page: dark card styling for Streamlit form elements ── */
+.login-page .stApp { background: #0F172A !important; }
+
+/* Dark background for the whole app when showing login */
+body[data-login="true"] .stApp { background: #0F172A !important; }
+
+/* Style the form container on login */
+[data-testid="stForm"] {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+    border-radius: 24px !important;
+    padding: 32px 36px !important;
+    box-shadow: 0 25px 60px rgba(0,0,0,.4) !important;
+}
+
+/* Input labels */
+[data-testid="stForm"] label,
+[data-testid="stForm"] .stTextInput label p {
+    color: #94A3B8 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: .03em !important;
+}
+
+/* Input fields */
+[data-testid="stForm"] input[type="text"],
+[data-testid="stForm"] input[type="email"],
+[data-testid="stForm"] input[type="password"] {
+    background: #0F172A !important;
+    border: 1px solid #334155 !important;
+    border-radius: 10px !important;
+    color: #F1F5F9 !important;
+    font-size: 14px !important;
+    padding: 12px 14px !important;
+}
+[data-testid="stForm"] input[type="text"]:focus,
+[data-testid="stForm"] input[type="email"]:focus,
+[data-testid="stForm"] input[type="password"]:focus {
+    border-color: #4F46E5 !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.2) !important;
+}
+[data-testid="stForm"] input::placeholder { color: #475569 !important; }
+
+/* Submit button inside form */
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(135deg, #4F46E5, #6D28D9) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    padding: 13px !important;
+    width: 100% !important;
+    box-shadow: 0 4px 16px rgba(79,70,229,.4) !important;
+    margin-top: 4px !important;
+}
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] button:hover {
+    background: linear-gradient(135deg, #4338CA, #5B21B6) !important;
+    box-shadow: 0 6px 24px rgba(79,70,229,.5) !important;
+}
+
+/* Error alert on login */
+[data-testid="stForm"] [data-testid="stAlert"] {
+    background: #450a0a !important;
+    border: 1px solid #7f1d1d !important;
+    border-radius: 10px !important;
+    color: #fca5a5 !important;
+}
+
+/* Password show/hide toggle button */
+[data-testid="stForm"] button[kind="secondary"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #475569 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -126,23 +203,47 @@ init_database()
 
 # ── Auth ───────────────────────────────────────────────────────────────────────
 def show_login():
+    # Make app background dark for login page
+    st.markdown("""
+    <style>
+    .stApp { background: #0F172A !important; }
+    /* Decorative radial glows */
+    .stApp::before {
+        content: '';
+        position: fixed;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(79,70,229,.15) 0%, transparent 70%);
+        top: -100px; left: -100px;
+        pointer-events: none; z-index: 0;
+    }
+    /* Hide Streamlit column gap lines on login */
+    [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] {
+        gap: 0 !important;
+    }
+    /* Center the column */
+    [data-testid="column"]:nth-child(2) { padding: 40px 0 !important; }
+    </style>
+    """, unsafe_allow_html=True)
+
     _, col, _ = st.columns([1, 1.4, 1])
     with col:
-        st.markdown(
-            '<div style="background:#1E293B;border:1px solid #334155;border-radius:24px;'
-            'padding:44px 40px;margin-top:60px;box-shadow:0 25px 60px rgba(0,0,0,.4);">'
-            '<div style="text-align:center;margin-bottom:32px;">'
-            '<div style="display:inline-flex;align-items:center;justify-content:center;'
-            'width:60px;height:60px;background:linear-gradient(135deg,#4F46E5,#7C3AED);'
-            'border-radius:16px;font-size:26px;margin-bottom:14px;">⚡</div>'
-            '<div style="font-size:20px;font-weight:800;color:#fff;">Apex AI</div>'
-            '<div style="font-size:10px;color:#475569;letter-spacing:2px;text-transform:uppercase;">Command Center</div>'
-            '</div>'
-            '<h3 style="color:#F1F5F9;font-weight:700;margin-bottom:4px;">Welcome back</h3>'
-            '<p style="color:#64748B;font-size:13px;margin-bottom:24px;">Sign in to access your intelligence dashboard</p>'
-            '</div>',
-            unsafe_allow_html=True
-        )
+        # Logo header above the form card
+        st.markdown("""
+        <div style="text-align:center;margin-bottom:20px;margin-top:40px;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;
+                        width:64px;height:64px;
+                        background:linear-gradient(135deg,#4F46E5,#7C3AED);
+                        border-radius:18px;font-size:28px;
+                        box-shadow:0 8px 24px rgba(79,70,229,.4);margin-bottom:14px;">⚡</div>
+            <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px;">Apex AI</div>
+            <div style="font-size:11px;color:#475569;letter-spacing:2.5px;text-transform:uppercase;margin-top:3px;">Command Center</div>
+            <div style="margin-top:18px;">
+                <div style="font-size:20px;font-weight:700;color:#F1F5F9;">Welcome back</div>
+                <div style="font-size:13px;color:#64748B;margin-top:4px;">Sign in to access your intelligence dashboard</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
         with st.form("login_form"):
             email    = st.text_input("Email address", placeholder="you@apexai.sa")
             password = st.text_input("Password", type="password", placeholder="••••••••")
@@ -154,6 +255,12 @@ def show_login():
                     st.rerun()
                 else:
                     st.error("Incorrect email or password.")
+
+        st.markdown(
+            '<div style="text-align:center;margin-top:16px;font-size:12px;color:#334155;">'
+            'Apex Command Center · Riyadh, KSA</div>',
+            unsafe_allow_html=True
+        )
 
 if not st.session_state.get("auth"):
     show_login()
