@@ -1,0 +1,18 @@
+To launch: open .env, paste your Groq API key where it says YOUR_GROQ_API_KEY_HERE, then double-click start.bat. It installs dependencies, starts both servers, and opens the browser automatically.
+What was built:
+The entire app lives in D:\AI\ApexAI\ApexAgent\apex_command_center\. The architecture is:
+
+Backend (/backend) — FastAPI with SQLite, APScheduler running all 3 cron jobs, and REST endpoints for every agent action
+Agents (/backend/agents) — Three fully implemented agents using Groq's llama-3.3-70b-versatile, each with structured JSON output
+News service (/backend/services/news_service.py) — RSS feeds from Arab News, Saudi Gazette, TechCrunch, VentureBeat, Crunchbase News + NewsAPI search for targeted queries
+Frontend (/frontend) — Streamlit with a dark, card-based dashboard + 4 pages
+
+The 5-page Streamlit UI:
+
+Dashboard — all 3 agents at a glance, KPI bar, live alerts, schedule status
+CEO Intelligence — priorities ranked by revenue impact, stalled deals, market signals, hidden opportunity
+Saudi Market — enterprise signals by sector, tender alerts, executive moves, sector momentum
+Partner Intelligence — opportunity flags with urgency (48h/this week), partner health scores, competitive threats, investment trends
+Settings — schedule editor, run history, .env viewer
+
+Schedules default to 7:00 AM, 7:30 AM, and 8:00 AM Riyadh time — adjustable in Settings or the .env file.

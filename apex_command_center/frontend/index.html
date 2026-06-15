@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F5F9;--surface:#fff;--border:#E2E8F0;
+  --sidebar:#0F172A;--sidebar-hover:#1E293B;
+  --t1:#0F172A;--t2:#334155;--tm:#64748B;--tx:#94A3B8;
+  --indigo:#4F46E5;--indigo-l:#EEF2FF;
+  --amber:#F59E0B;--amber-l:#FFFBEB;--amber-d:#92400E;
+  --emerald:#10B981;--emerald-l:#ECFDF5;--emerald-d:#065F46;
+  --violet:#8B5CF6;--violet-l:#F5F3FF;--violet-d:#4C1D95;
+  --red:#EF4444;--red-l:#FEF2F2;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --sw:260px;--r:16px;--r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);display:flex;min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sw);min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;overflow-y:auto}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid #1E293B}
+.sb-logo .brand{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.sb-logo .sub{font-size:10px;color:#475569;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sb-nav{padding:16px 12px;flex:1}
+.sb-lbl{font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:6px;display:block}
+.nav-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#94A3B8;text-decoration:none;font-weight:500;font-size:13.5px;cursor:pointer;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.nav-link:hover{background:#1E293B;color:#CBD5E1}
+.nav-link.active{background:#1E293B;color:#fff}
+.nav-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;opacity:.35}
+.nav-link.active .nav-dot{opacity:1}
+.sb-footer{padding:16px 20px;border-top:1px solid #1E293B}
+.si{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748B;margin-bottom:6px}
+.sd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sd.g{background:#10B981}.sd.y{background:#EAB308}.sd.r{background:#EF4444}.sd.x{background:#475569}
+.sb-time{font-size:12px;color:#64748B;margin-bottom:12px}
+.btn-sbr{display:block;width:100%;background:#4F46E5;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;font-family:inherit;transition:all .15s;box-shadow:0 2px 8px rgba(79,70,229,.35)}
+.btn-sbr:hover{background:#4338CA;box-shadow:0 4px 14px rgba(79,70,229,.45)}
+
+/* ── Main ── */
+.main{margin-left:var(--sw);flex:1;min-height:100vh;padding:32px;max-width:calc(100vw - var(--sw))}
+
+/* ── Hero Banner ── */
+.hero{border-radius:20px;padding:28px 32px;margin-bottom:28px;border-left:5px solid}
+.hero .ey{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+.hero h1{font-size:26px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.hero .desc{font-size:14px}
+
+/* ── KPI Row ── */
+.kpi-row{display:grid;gap:16px;margin-bottom:28px}
+.kpi-row.c4{grid-template-columns:repeat(4,1fr)}
+.kpi-row.c3{grid-template-columns:repeat(3,1fr)}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.kpi .kl{font-size:10px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.kpi .kv{font-size:30px;font-weight:800;color:var(--t1);line-height:1}
+.kpi .ks{font-size:12px;color:var(--tm);margin-top:4px}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card .acc{height:3px;border-radius:3px;margin-bottom:14px}
+.card .ct{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.card .cs{font-size:12px;color:var(--tm)}
+.st{font-size:17px;font-weight:700;color:var(--t1);margin-bottom:14px;margin-top:28px}
+.st:first-child{margin-top:0}
+
+/* ── Grid ── */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g32{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+
+/* ── Agent Cards ── */
+.ag-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column}
+.ag-card .ab{height:4px;border-radius:4px;margin-bottom:16px}
+.ag-card .an{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.ag-card .as{font-size:12px;color:var(--tm);margin-bottom:12px}
+.ag-card .ir{font-size:13px;color:var(--t2);margin-bottom:5px}
+.ag-card .ir strong{color:var(--t1)}
+.ag-card .br{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--r-sm);font-weight:600;font-size:13.5px;border:none;cursor:pointer;font-family:inherit;transition:all .15s;text-decoration:none;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ind{background:var(--indigo);color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.25)}
+.btn-ind:hover:not(:disabled){background:#4338CA}
+.btn-amb{background:var(--amber);color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.25)}
+.btn-amb:hover:not(:disabled){background:#D97706}
+.btn-em{background:var(--emerald);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.25)}
+.btn-em:hover:not(:disabled){background:#059669}
+.btn-vi{background:var(--violet);color:#fff;box-shadow:0 2px 8px rgba(139,92,246,.25)}
+.btn-vi:hover:not(:disabled){background:#7C3AED}
+.btn-gh{background:#4F46E5;color:#fff;border:none;box-shadow:0 2px 8px rgba(79,70,229,.25)}
+.btn-gh:hover:not(:disabled){background:#4338CA;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%}
+
+/* ── Alerts ── */
+.al{border-radius:12px;padding:14px 16px;margin-bottom:12px;font-size:13.5px;line-height:1.55}
+.al-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
+.al-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.al-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.al-err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.b-r{background:#FEE2E2;color:#991B1B}
+.b-y{background:#FEF9C3;color:#854D0E}
+.b-g{background:#D1FAE5;color:#065F46}
+.b-b{background:#DBEAFE;color:#1D4ED8}
+.b-p{background:#EDE9FE;color:#5B21B6}
+.b-x{background:#F1F5F9;color:#475569}
+
+/* ── Spinner ── */
+.spin-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:60px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--indigo);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-txt{font-size:13px;color:var(--tm)}
+
+/* ── Progress ── */
+.prog-wrap{background:var(--border);border-radius:99px;height:6px;overflow:hidden;margin:12px 0}
+.prog-bar{height:100%;border-radius:99px;transition:width .4s;background:var(--indigo)}
+
+/* ── Table ── */
+.tbl-wrap{overflow:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:10px 14px;background:var(--bg);color:var(--tm);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border)}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFBFF}
+
+/* ── Form ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.fi{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;color:var(--t1);background:var(--surface);outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.fi:disabled{background:var(--bg);color:var(--tm)}
+
+/* ── Code ── */
+pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:16px;font-size:12px;overflow-x:auto;white-space:pre-wrap;line-height:1.65;font-family:'Fira Code',monospace}
+
+/* ── Divider ── */
+.dv{border:none;border-top:1px solid var(--border);margin:24px 0}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:48px 24px;color:var(--tm)}
+.empty .ei{font-size:40px;margin-bottom:12px}
+.empty h3{font-size:15px;font-weight:600;margin-bottom:4px;color:var(--t2)}
+
+/* ── Run bar ── */
+.run-bar{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+.run-bar .btn{flex:1}
+
+/* ── Tag row ── */
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ───────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">⚡ Apex AI</div>
+    <div class="sub">Command Center</div>
+  </div>
+  <div class="sb-nav">
+    <span class="sb-lbl">Navigation</span>
+    <button class="nav-link" onclick="go('dashboard')">
+      <span class="nav-dot" style="background:#4F46E5"></span>Dashboard
+    </button>
+    <button class="nav-link" onclick="go('ceo')">
+      <span class="nav-dot" style="background:#F59E0B"></span>CEO Intelligence
+    </button>
+    <button class="nav-link" onclick="go('saudi')">
+      <span class="nav-dot" style="background:#10B981"></span>Saudi Market
+    </button>
+    <button class="nav-link" onclick="go('partner')">
+      <span class="nav-dot" style="background:#8B5CF6"></span>Partner Intel
+    </button>
+    <button class="nav-link" onclick="go('settings')">
+      <span class="nav-dot" style="background:#94A3B8"></span>Settings
+    </button>
+  </div>
+  <div class="sb-footer">
+    <div class="si"><span class="sd" id="be-dot"></span><span id="be-lbl">Checking…</span></div>
+    <div class="si"><span class="sd" id="gq-dot"></span><span id="gq-lbl">Groq…</span></div>
+    <div class="sb-time" id="clock"></div>
+    <div id="user-info" style="font-size:12px;color:#475569;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+      <span style="width:24px;height:24px;background:#1E293B;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#94A3B8;border:1px solid #334155">👤</span>
+      <span id="user-name" style="color:#64748B"></span>
+    </div>
+    <button class="btn-sbr" onclick="route()" style="margin-bottom:8px">↻ Refresh</button>
+    <button class="btn-sbr" onclick="logout()" style="background:#1E293B;border:1px solid #334155;color:#64748B;box-shadow:none">⏻ Sign Out</button>
+  </div>
+</nav>
+
+<!-- ── MAIN ──────────────────────────────────────────────── -->
+<main class="main">
+  <div id="content"><div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading…</div></div></div>
+</main>
+
+<script>
+// ── Auth guard ────────────────────────────────────────────
+if (!sessionStorage.getItem('apex_auth')) {
+  window.location.replace('login.html');
+}
+const _userName = sessionStorage.getItem('apex_user') || 'User';
+document.getElementById('user-name').textContent = _userName;
+
+function logout() {
+  sessionStorage.removeItem('apex_auth');
+  sessionStorage.removeItem('apex_user');
+  sessionStorage.removeItem('apex_email');
+  window.location.replace('login.html');
+}
+// ─────────────────────────────────────────────────────────
+
+const API = 'http://localhost:8000';
+const AGENTS = {
+  ceo:          { color:'#F59E0B', name:'CEO Intelligence',     layer:'Layer 0', btnCls:'btn-amb' },
+  saudi_market: { color:'#10B981', name:'Saudi Market Intel',   layer:'Layer 1', btnCls:'btn-em'  },
+  partner:      { color:'#8B5CF6', name:'Partner Intelligence', layer:'Layer 1', btnCls:'btn-vi'  }
+};
+
+// ── API helpers ──────────────────────────────────────────
+async function apiGet(path) {
+  try {
+    const r = await fetch(API + path, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+async function apiPost(path, data) {
+  try {
+    const r = await fetch(API + path, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data), signal: AbortSignal.timeout(120000)
+    });
+    return await r.json();
+  } catch(e) { return { error: e.message }; }
+}
+
+// ── Utils ────────────────────────────────────────────────
+function fmtTime(iso) {
+  if (!iso) return 'Never';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString('en-SA', { timeZone:'Asia/Riyadh', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }) + ' AST';
+  } catch { return iso.slice(0,16); }
+}
+function riyadhNow() {
+  return new Date().toLocaleString('en-SA', { timeZone:'Asia/Riyadh', weekday:'short', month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }) + ' AST';
+}
+function riyadhClock() {
+  return new Date().toLocaleTimeString('en-SA', { timeZone:'Asia/Riyadh', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }) + ' AST';
+}
+function statusChip(s) {
+  if (s==='completed') return '<span class="badge b-g">🟢 Ready</span>';
+  if (s==='running')   return '<span class="badge b-b">🔵 Running</span>';
+  if (s==='failed')    return '<span class="badge b-r">🔴 Failed</span>';
+  return '<span class="badge b-x">⚪ Idle</span>';
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function urgIcon(u) {
+  u = (u||'').toLowerCase();
+  if (u.includes('immediate')||u.includes('today')||u.includes('48h')) return '🔴';
+  if (u.includes('week')||u.includes('high')) return '🟡';
+  return '🟢';
+}
+function sevIcon(s) {
+  return {high:'🔴',medium:'🟡',low:'🟢'}[(s||'').toLowerCase()] || '🟡';
+}
+function healthIcon(h) {
+  h = (h||'').toLowerCase();
+  if (h.includes('grow')) return '🟢 Growing';
+  if (h.includes('risk')) return '🟡 At Risk';
+  if (h.includes('declin')) return '🔴 Declining';
+  return '🔵 Stable';
+}
+function set(id, html) { const el=document.getElementById(id); if(el) el.innerHTML=html; }
+
+// ── Routing ──────────────────────────────────────────────
+let currentPage = '';
+function go(page) {
+  location.hash = page;
+}
+function route() {
+  const page = (location.hash || '#dashboard').replace('#','');
+  currentPage = page;
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  const links = document.querySelectorAll('.nav-link');
+  const idx = ['dashboard','ceo','saudi','partner','settings'].indexOf(page);
+  if (idx >= 0) links[idx].classList.add('active');
+  const pages = { dashboard:renderDashboard, ceo:renderCEO, saudi:renderSaudi, partner:renderPartner, settings:renderSettings };
+  (pages[page] || renderDashboard)();
+}
+window.addEventListener('hashchange', route);
+
+// ── Sidebar status ────────────────────────────────────────
+async function updateSidebar() {
+  const h = await apiGet('/api/health');
+  const beDot = document.getElementById('be-dot');
+  const gqDot = document.getElementById('gq-dot');
+  if (h) {
+    beDot.className = 'sd g'; document.getElementById('be-lbl').textContent = 'Backend online';
+    gqDot.className = h.groq_configured ? 'sd g' : 'sd y';
+    document.getElementById('gq-lbl').textContent = h.groq_configured ? 'Groq connected' : 'Groq key missing';
+  } else {
+    beDot.className = 'sd r'; document.getElementById('be-lbl').textContent = 'Backend offline';
+    gqDot.className = 'sd x'; document.getElementById('gq-lbl').textContent = 'Groq unknown';
+  }
+}
+setInterval(() => { set('clock', riyadhClock()); }, 1000);
+
+// ── Run Agent ─────────────────────────────────────────────
+async function runAgent(agentId, btnId, progId, msgId) {
+  const btn = document.getElementById(btnId);
+  const prog = document.getElementById(progId);
+  const msg = document.getElementById(msgId);
+  if (btn) btn.disabled = true;
+  if (msg) msg.innerHTML = '';
+  if (prog) { prog.style.display='block'; prog.querySelector('.prog-bar').style.width='5%'; }
+
+  const result = await apiPost(`/api/agents/${agentId}/run`);
+  if (!result || result.error) {
+    if (msg) msg.innerHTML = `<div class="al al-err">Error: ${esc(result?.error || 'Failed to start')}</div>`;
+    if (btn) btn.disabled = false;
+    if (prog) prog.style.display='none';
+    return;
+  }
+
+  const runId = result.run_id;
+  let pct = 5;
+  const tick = setInterval(async () => {
+    pct = Math.min(pct + 2, 95);
+    if (prog) prog.querySelector('.prog-bar').style.width = pct + '%';
+    const status = await apiGet(`/api/agents/${agentId}/run/${runId}`);
+    if (status && (status.status === 'completed' || status.status === 'failed')) {
+      clearInterval(tick);
+      if (prog) { prog.querySelector('.prog-bar').style.width='100%'; setTimeout(()=>prog.style.display='none',600); }
+      if (status.status === 'completed') {
+        if (msg) msg.innerHTML = `<div class="al al-ok">✅ Report ready — scroll down to view.</div>`;
+        setTimeout(() => route(), 800);
+      } else {
+        if (msg) msg.innerHTML = `<div class="al al-err">❌ Agent failed: ${esc(status.error||'Unknown error')}</div>`;
+        if (btn) btn.disabled = false;
+      }
+    }
+  }, 2000);
+}
+
+// ──────────────────────────────────────────────────────────
+// DASHBOARD
+// ──────────────────────────────────────────────────────────
+async function renderDashboard() {
+  set('content', `<div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading dashboard…</div></div>`);
+  const [statuses, alerts, schedules] = await Promise.all([
+    apiGet('/api/agents/status'),
+    apiGet('/api/alerts?limit=30'),
+    apiGet('/api/schedules')
+  ]);
+  const st = statuses || [];
+  const al = alerts || [];
+  const sc = schedules || [];
+  const unread = al.filter(a => !a.read);
+  const highAl = unread.filter(a => a.severity === 'high').length;
+  const ready  = st.filter(s => s.last_status === 'completed').length;
+
+  // Agent cards
+  const agentCards = st.map(s => {
+    const id = s.agent_id;
+    const m = AGENTS[id] || { color:'#4F46E5', name:id, layer:'', btnCls:'btn-ind' };
+    const badge = s.last_status === 'completed' ? '<span class="badge b-g">🟢 Ready</span>'
+                : s.last_status === 'running'   ? '<span class="badge b-b">🔵 Running</span>'
+                : s.last_status === 'failed'    ? '<span class="badge b-r">🔴 Failed</span>'
+                : '<span class="badge b-x">⚪ Idle</span>';
+    const unreadCount = s.unread_alerts || 0;
+    const pageMap = { ceo:'#ceo', saudi_market:'#saudi', partner:'#partner' };
+    return `
+    <div class="ag-card">
+      <div class="ab" style="background:${m.color}"></div>
+      <div class="an">${esc(m.name)}</div>
+      <div class="as">${esc(m.layer)} · ${id === 'ceo' ? "Farouk's daily brief" : id === 'saudi_market' ? 'Enterprise AI landscape' : 'Global AI tracking'}</div>
+      <hr class="hr">
+      <div class="ir"><strong>Status</strong> &nbsp; ${badge}</div>
+      <div class="ir"><strong>Last run</strong> &nbsp; ${fmtTime(s.last_run)}</div>
+      <div class="ir"><strong>Runs today</strong> &nbsp; ${s.run_count_today || 0}</div>
+      ${unreadCount ? `<div class="al al-warn" style="margin-top:8px;padding:8px 12px;font-size:12px;">🔔 ${unreadCount} unread alert${unreadCount>1?'s':''}</div>` : ''}
+      <div class="br">
+        <button class="btn ${m.btnCls}" style="flex:1" onclick="go('${pageMap[id]?.replace('#','')||id}')">▶ Run & View</button>
+        <button class="btn btn-gh btn-sm" onclick="go('${pageMap[id]?.replace('#','')||id}')">View →</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Alerts
+  const alertHtml = unread.length === 0
+    ? `<div class="al al-ok">✅ All clear — no unread alerts. Run an agent to generate intelligence.</div>`
+    : unread.slice(0,8).map(a => {
+        const lbl = {ceo:'CEO',saudi_market:'Saudi Market',partner:'Partner'}[a.agent_id] || '';
+        return `<div class="card" style="margin-bottom:12px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${sevIcon(a.severity)} ${esc(a.title)}</div>
+          <div style="font-size:13px;color:var(--t2);margin-bottom:6px">${esc((a.body||'').slice(0,200))}</div>
+          <div style="font-size:11px;color:var(--tm)">${a.severity?.toUpperCase()} · ${lbl} · ${fmtTime(a.created_at)}</div>
+        </div>`;
+      }).join('') + (unread.length > 0 ? `<button class="btn btn-gh btn-sm" onclick="markAllRead()">Mark all read</button>` : '');
+
+  // Schedules
+  const schedHtml = sc.length === 0
+    ? `<div class="al al-info">Could not load schedules.</div>`
+    : sc.map(s => {
+        const m = AGENTS[s.agent_id] || { color:'#4F46E5', name:s.agent_id };
+        const lbl = {ceo:'CEO Intel',saudi_market:'Saudi Market',partner:'Partner Intel'}[s.agent_id] || s.agent_id;
+        return `<div class="card" style="margin-bottom:12px">
+          <div class="acc" style="background:${m.color}"></div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(lbl)}</div>
+          <div style="font-size:12px;color:var(--tm);margin-bottom:2px">Cron: <code>${esc(s.cron)}</code></div>
+          <div style="font-size:12px;color:var(--tm);margin-bottom:4px">Next: ${s.next_run ? fmtTime(s.next_run) : 'Not scheduled'}</div>
+          <span class="badge ${s.enabled?'b-g':'b-x'}">${s.enabled?'🟢 Active':'⚪ Inactive'}</span>
+        </div>`;
+      }).join('');
+
+  set('content', `
+    <div style="margin-bottom:28px">
+      <h1 style="font-size:30px;font-weight:800;margin-bottom:4px">Command Center</h1>
+      <div style="color:var(--tm);font-size:14px">Apex AI · Riyadh · ${riyadhNow()}</div>
+    </div>
+    <div class="kpi-row c4">
+      <div class="kpi"><div class="kl">Active Agents</div><div class="kv">${st.length}</div></div>
+      <div class="kpi"><div class="kl">Unread Alerts</div><div class="kv">${unread.length}</div><div class="ks">${highAl} high priority</div></div>
+      <div class="kpi"><div class="kl">Reports Ready</div><div class="kv">${ready}</div></div>
+      <div class="kpi"><div class="kl">Riyadh Time</div><div class="kv" id="kpi-clock" style="font-size:22px">${riyadhClock()}</div></div>
+    </div>
+    <div class="st">Agent Control Panel</div>
+    <div class="g3" style="margin-bottom:28px">${agentCards}</div>
+    <hr class="dv">
+    <div class="g32">
+      <div>
+        <div class="st">Latest Alerts</div>
+        ${alertHtml}
+      </div>
+      <div>
+        <div class="st">Schedule</div>
+        ${schedHtml}
+      </div>
+    </div>
+  `);
+  setInterval(() => { set('kpi-clock', riyadhClock()); }, 1000);
+}
+
+async function markAllRead() {
+  await apiPost('/api/alerts/read-all');
+  route();
+}
+
+// ──────────────────────────────────────────────────────────
+// CEO
+// ──────────────────────────────────────────────────────────
+async function renderCEO() {
+  set('content', `
+    <div class="hero" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#F59E0B">
+      <div class="ey" style="color:#F59E0B">Layer 0 · Intelligence Agent</div>
+      <h1>CEO Intelligence</h1>
+      <div class="desc" style="color:#78350F">Farouk's daily operating brain — priorities ranked by revenue impact, stalled deals, market signals, hidden opportunity.</div>
+    </div>
+    <div class="run-bar">
+      <button class="btn btn-amb btn-full" id="ceo-btn" onclick="runAgent('ceo','ceo-btn','ceo-prog','ceo-msg')">▶ Run CEO Brief Now</button>
+      <button class="btn btn-gh" onclick="route()">↻</button>
+    </div>
+    <div id="ceo-prog" style="display:none"><div class="prog-wrap"><div class="prog-bar" style="width:5%"></div></div></div>
+    <div id="ceo-msg"></div>
+    <div id="ceo-out"><div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading report…</div></div></div>
+  `);
+  await loadCEOOutput();
+}
+
+async function loadCEOOutput() {
+  const latest = await apiGet('/api/agents/ceo/latest');
+  if (!latest || !latest.output) {
+    set('ceo-out', `<div class="empty"><div class="ei">🧠</div><h3>No CEO brief yet</h3><p>Click Run to generate Farouk's morning report.</p></div>`);
+    return;
+  }
+  const o = latest.output;
+  const dur = latest.duration_seconds ? ` · ${Math.round(latest.duration_seconds)}s` : '';
+  const kpis = o.kpi_status || {};
+  const prios = (o.top_3_priorities || []).map(p => `
+    <div class="card">
+      <div class="acc" style="background:#F59E0B"></div>
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:44px;font-weight:800;color:#F59E0B;line-height:1;flex-shrink:0">#${esc(p.rank)}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(p.action)}</div>
+          <div style="font-size:13px;color:var(--t2);margin-bottom:8px">${esc(p.rationale)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge b-x">${urgIcon(p.deadline)} ${esc(p.deadline||'')}</span>
+            <span class="badge b-b">${esc(p.revenue_impact||'')}</span>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const signals = (o.market_signals || []).map(s => `
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(s.signal)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:6px">${esc(s.implication)}</div>
+      <div style="font-size:11px;color:var(--tm)">${urgIcon(s.urgency)} ${esc(s.urgency||'')} · ${esc(s.source||'')}</div>
+    </div>`).join('') || '<div class="al al-info">No market signals in this brief.</div>';
+
+  const stalled = (o.stalled_deals || []).map(d => {
+    const risk = d.risk_level || 'Medium';
+    const ic = risk==='High' ? 'b-r' : 'b-y';
+    return `<div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${risk==='High'?'🔴':'🟡'} ${esc(d.deal_name)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:6px">${esc(d.recommended_action)}</div>
+      <span class="badge ${ic}">${esc(risk)} Risk${d.days_stalled ? ' · '+d.days_stalled+'d stalled' : ''}</span>
+    </div>`;}).join('') || '';
+
+  const risks = (o.partner_risks || []).map(r => `
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(r.partner)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(r.risk)}</div>
+      <div style="font-size:12px;color:var(--tm)">Action: ${esc(r.recommended_action)}</div>
+    </div>`).join('') || '';
+
+  const opp = o.hidden_opportunity || {};
+  const oppHtml = opp.opportunity ? `
+    <div class="card" style="border-color:#10B981">
+      <div class="acc" style="background:#10B981"></div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(opp.opportunity)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:8px">${esc(opp.evidence)}</div>
+      <div class="al al-ok" style="margin:0">First step: ${esc(opp.suggested_action)}</div>
+    </div>` : '';
+
+  set('ceo-out', `
+    <div style="color:var(--tm);font-size:12px;margin-bottom:20px">Generated ${fmtTime(latest.completed_at)}${dur}</div>
+    ${o.executive_summary ? `<div class="al al-info" style="font-size:14px;line-height:1.65;margin-bottom:20px"><strong>Executive Summary</strong><br>${esc(o.executive_summary)}</div>` : ''}
+    <div class="kpi-row c3">
+      <div class="kpi"><div class="kl">Brief On Time</div><div class="kv" style="font-size:22px">${kpis.brief_on_time ? 'Yes ✅' : 'No'}</div></div>
+      <div class="kpi"><div class="kl">Missed Follow-ups</div><div class="kv">${kpis.missed_followups || 0}</div></div>
+      <div class="kpi"><div class="kl">Signals Processed</div><div class="kv">${kpis.signals_processed || 0}</div></div>
+    </div>
+    <div class="st">Top 3 Priority Actions Today</div>
+    ${prios || '<div class="al al-info">No priorities in this brief.</div>'}
+    <hr class="dv">
+    <div class="g32">
+      <div>
+        <div class="st">Market Signals</div>${signals}
+      </div>
+      <div>
+        ${stalled ? `<div class="st">Stalled Deals</div>${stalled}` : ''}
+        ${risks   ? `<div class="st">Partner Risks</div>${risks}` : ''}
+      </div>
+    </div>
+    ${oppHtml ? `<hr class="dv"><div class="st">Hidden Opportunity</div>${oppHtml}` : ''}
+  `);
+}
+
+// ──────────────────────────────────────────────────────────
+// SAUDI MARKET
+// ──────────────────────────────────────────────────────────
+async function renderSaudi() {
+  set('content', `
+    <div class="hero" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border-color:#10B981">
+      <div class="ey" style="color:#10B981">Layer 1 · Intelligence Agent</div>
+      <h1>Saudi Market Intelligence</h1>
+      <div class="desc" style="color:#065F46">Monitors the Saudi enterprise AI landscape — Etimad/Nafi tenders, SDAIA/NCA/ZATCA announcements, Vision 2030, sector momentum.</div>
+    </div>
+    <div class="run-bar">
+      <button class="btn btn-em btn-full" id="sm-btn" onclick="runAgent('saudi_market','sm-btn','sm-prog','sm-msg')">▶ Run Saudi Market Intelligence Now</button>
+      <button class="btn btn-gh" onclick="route()">↻</button>
+    </div>
+    <div id="sm-prog" style="display:none"><div class="prog-wrap"><div class="prog-bar" style="width:5%;background:#10B981"></div></div></div>
+    <div id="sm-msg"></div>
+    <div id="sm-out"><div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading report…</div></div></div>
+  `);
+  await loadSaudiOutput();
+}
+
+async function loadSaudiOutput() {
+  const latest = await apiGet('/api/agents/saudi_market/latest');
+  if (!latest || !latest.output) {
+    set('sm-out', `<div class="empty"><div class="ei">🌍</div><h3>No market report yet</h3><p>Click Run to scan the Saudi enterprise AI landscape.</p></div>`);
+    return;
+  }
+  const o = latest.output;
+  const dur = latest.duration_seconds ? ` · ${Math.round(latest.duration_seconds)}s` : '';
+  const kpis = o.weekly_kpis || {};
+
+  const signals = (o.enterprise_signals || []).map(s => `
+    <div class="card">
+      <div class="acc" style="background:#10B981"></div>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(s.signal)}</div>
+          <div style="font-size:13px;color:var(--t2);margin-bottom:6px">Implication: ${esc(s.implication_for_apex)}</div>
+          <div class="al al-ok" style="margin:0;padding:8px 12px;font-size:12px">Action: ${esc(s.action_required)}</div>
+        </div>
+        <div style="flex-shrink:0;text-align:right;min-width:100px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px">${esc(s.sector)}</div>
+          <div style="font-size:12px;color:var(--tm)">${urgIcon(s.urgency)} ${esc(s.urgency)}</div>
+          <div style="font-size:11px;color:var(--tx);margin-top:2px">${esc(s.source||'')}</div>
+        </div>
+      </div>
+    </div>`).join('') || '<div class="al al-info">No enterprise signals in this scan.</div>';
+
+  const tenders = (o.tender_alerts || []).map(t => `
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(t.tender_title)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(t.issuing_entity)} · Value: ${esc(t.estimated_value||'TBC')}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:6px">${esc(t.relevance_to_apex)}</div>
+      <div class="al al-ok" style="margin:0 0 6px;padding:8px 12px;font-size:12px">Action: ${esc(t.action)}</div>
+      <div style="font-size:11px;color:var(--tm)">${esc(t.source||'')}${t.deadline?' · Deadline: '+esc(t.deadline):''}</div>
+    </div>`).join('') || '<div class="al al-info">No tender alerts in this scan.</div>';
+
+  const momentum = (o.sector_momentum || []).map(m => {
+    const mo = (m.momentum||'').toLowerCase();
+    const arr = mo.includes('accelerat') ? '↑ Accelerating' : mo.includes('slow')||mo.includes('declin') ? '↓ Slowing' : '→ Stable';
+    return `<div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:2px">${esc(m.sector)}</div>
+      <div style="font-size:12px;color:var(--tm);margin-bottom:6px">${arr}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(m.key_driver)}</div>
+      <div style="font-size:12px;color:var(--tm)">Opportunity: ${esc(m.apex_opportunity)}</div>
+    </div>`;}).join('') || '';
+
+  const execs = (o.executive_moves || []).map(e => `
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:2px">${esc(e.executive)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:2px">${esc(e.company)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(e.move)}</div>
+      <div style="font-size:12px;color:var(--tm)">Outreach: ${esc(e.suggested_outreach)}</div>
+    </div>`).join('') || '';
+
+  set('sm-out', `
+    <div style="color:var(--tm);font-size:12px;margin-bottom:20px">Generated ${fmtTime(latest.completed_at)}${dur}</div>
+    ${o.executive_summary ? `<div class="al al-info" style="font-size:14px;line-height:1.65;margin-bottom:20px"><strong>Market Summary</strong><br>${esc(o.executive_summary)}</div>` : ''}
+    <div class="kpi-row c4">
+      <div class="kpi"><div class="kl">Actionable Signals</div><div class="kv">${kpis.actionable_signals_found||0}</div></div>
+      <div class="kpi"><div class="kl">High Urgency</div><div class="kv">${kpis.high_urgency_signals||0}</div></div>
+      <div class="kpi"><div class="kl">Tender Alerts</div><div class="kv">${kpis.tender_alerts_found||0}</div></div>
+      <div class="kpi"><div class="kl">Sectors Covered</div><div class="kv">${(kpis.sectors_covered||[]).length}</div></div>
+    </div>
+    <div class="st">Enterprise AI Signals</div>
+    ${signals}
+    <hr class="dv">
+    <div class="g32">
+      <div>
+        <div class="st">Tender & Procurement Alerts</div>${tenders}
+      </div>
+      <div>
+        ${momentum ? `<div class="st">Sector Momentum</div>${momentum}` : ''}
+        ${execs    ? `<div class="st" style="margin-top:${momentum?'20':'0'}px">Executive Moves</div>${execs}` : ''}
+      </div>
+    </div>
+  `);
+}
+
+// ──────────────────────────────────────────────────────────
+// PARTNER
+// ──────────────────────────────────────────────────────────
+async function renderPartner() {
+  set('content', `
+    <div class="hero" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-color:#8B5CF6">
+      <div class="ey" style="color:#8B5CF6">Layer 1 · Intelligence Agent</div>
+      <h1>Partner Intelligence</h1>
+      <div class="desc" style="color:#4C1D95">Tracks global AI companies — funding rounds, GCC expansions, competitive threats, partner health scores.</div>
+    </div>
+    <div class="run-bar">
+      <button class="btn btn-vi btn-full" id="pi-btn" onclick="runAgent('partner','pi-btn','pi-prog','pi-msg')">▶ Run Partner Intelligence Now</button>
+      <button class="btn btn-gh" onclick="route()">↻</button>
+    </div>
+    <div id="pi-prog" style="display:none"><div class="prog-wrap"><div class="prog-bar" style="width:5%;background:#8B5CF6"></div></div></div>
+    <div id="pi-msg"></div>
+    <div id="pi-out"><div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading report…</div></div></div>
+  `);
+  await loadPartnerOutput();
+}
+
+async function loadPartnerOutput() {
+  const latest = await apiGet('/api/agents/partner/latest');
+  if (!latest || !latest.output) {
+    set('pi-out', `<div class="empty"><div class="ei">🤝</div><h3>No partner report yet</h3><p>Click Run to scan global AI companies.</p></div>`);
+    return;
+  }
+  const o = latest.output;
+  const dur = latest.duration_seconds ? ` · ${Math.round(latest.duration_seconds)}s` : '';
+  const kpis = o.weekly_kpis || {};
+
+  const flags = (o.opportunity_flags || []).map(f => {
+    const fund = [f.funding_amount, f.stage].filter(x=>x&&x!=='N/A').join(' · ');
+    const urg = (f.urgency||'').toLowerCase();
+    const urgCls = urg.includes('48h') ? 'b-r' : urg.includes('week') ? 'b-y' : 'b-g';
+    const urgLbl = urg.includes('48h') ? '🔴 Contact within 48h' : urg.includes('week') ? '🟡 This week' : '🟢 Monitor';
+    return `<div class="card">
+      <div class="acc" style="background:#8B5CF6"></div>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(f.company)}</div>
+          <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(f.event)}</div>
+          <div style="font-size:12px;color:var(--tm);margin-bottom:6px">Saudi relevance: ${esc(f.saudi_relevance)}</div>
+          <div class="al al-ok" style="margin:0;padding:8px 12px;font-size:12px">Action: ${esc(f.recommended_action)}</div>
+        </div>
+        <div style="flex-shrink:0;text-align:right;min-width:110px">
+          <span class="badge ${urgCls}" style="margin-bottom:6px;display:inline-flex">${urgLbl}</span>
+          ${fund ? `<div style="font-size:12px;color:var(--tm);margin-top:4px">${esc(fund)}</div>` : ''}
+          <div style="font-size:11px;color:var(--tx);margin-top:4px">${esc(f.source||'')}</div>
+        </div>
+      </div>
+    </div>`;}).join('') || '<div class="al al-info">No opportunity flags in this scan.</div>';
+
+  const health = (o.partner_health_scores || []).map(h => {
+    const lbl = healthIcon(h.health);
+    return `<div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(h.partner_category)}</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px">${lbl}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(h.key_signal)}</div>
+      <div style="font-size:12px;color:var(--tm)">Action: ${esc(h.action_for_apex)}</div>
+    </div>`;}).join('') || '';
+
+  const threats = (o.competitive_threats || []).map(t => `
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${sevIcon(t.severity)} ${esc(t.company)}</div>
+      <div style="font-size:12px;color:var(--tm);margin-bottom:4px">Type: ${esc(t.threat_type)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:6px">${esc(t.evidence)}</div>
+      <div class="al al-err" style="margin:0;padding:8px 12px;font-size:12px">Response: ${esc(t.recommended_response)}</div>
+    </div>`).join('') || '';
+
+  const trends = (o.sector_investment_trends || []).map(t => {
+    const cos = (t.leading_companies||[]).slice(0,3).join(', ');
+    return `<div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${esc(t.sector)}</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px">${esc(t.trend)}</div>
+      ${cos ? `<div style="font-size:12px;color:var(--tm);margin-bottom:2px">Leaders: ${esc(cos)}</div>` : ''}
+      <div style="font-size:12px;color:var(--tm)">Apex angle: ${esc(t.apex_angle)}</div>
+    </div>`;}).join('') || '';
+
+  const trendCols = o.sector_investment_trends?.length
+    ? `<div class="g4">${trends}</div>`
+    : '';
+
+  set('pi-out', `
+    <div style="color:var(--tm);font-size:12px;margin-bottom:20px">Generated ${fmtTime(latest.completed_at)}${dur}</div>
+    ${o.executive_summary ? `<div class="al al-info" style="font-size:14px;line-height:1.65;margin-bottom:20px"><strong>Partner Landscape Summary</strong><br>${esc(o.executive_summary)}</div>` : ''}
+    <div class="kpi-row c4">
+      <div class="kpi"><div class="kl">Companies Tracked</div><div class="kv">${kpis.companies_tracked||0}</div></div>
+      <div class="kpi"><div class="kl">Opportunities Found</div><div class="kv">${kpis.new_opportunities_found||0}</div></div>
+      <div class="kpi"><div class="kl">Contact Within 48h</div><div class="kv">${kpis.high_urgency_contacts||0}</div></div>
+      <div class="kpi"><div class="kl">Threats Flagged</div><div class="kv">${kpis.competitive_threats_flagged||0}</div></div>
+    </div>
+    <div class="st">Opportunity Flags — Contact Now</div>
+    ${flags}
+    <hr class="dv">
+    <div class="g2">
+      <div>${health ? `<div class="st">Partner Health Scores</div>${health}` : ''}</div>
+      <div>${threats ? `<div class="st">Competitive Threats</div>${threats}` : ''}</div>
+    </div>
+    ${trendCols ? `<hr class="dv"><div class="st">AI Investment Trends</div>${trendCols}` : ''}
+  `);
+}
+
+// ──────────────────────────────────────────────────────────
+// SETTINGS
+// ──────────────────────────────────────────────────────────
+async function renderSettings() {
+  set('content', `
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px">Configuration</div>
+      <h1 style="font-size:28px;font-weight:800;margin-bottom:4px">Settings</h1>
+      <div style="color:var(--tm);font-size:14px">API keys, agent schedules, and run history.</div>
+    </div>
+    <div id="settings-out"><div class="spin-wrap"><div class="spinner"></div><div class="spin-txt">Loading…</div></div></div>
+  `);
+  await loadSettings();
+}
+
+async function loadSettings() {
+  const [health, schedules] = await Promise.all([
+    apiGet('/api/health'),
+    apiGet('/api/schedules')
+  ]);
+
+  const healthHtml = health
+    ? `<div class="kpi-row c3">
+        <div class="kpi"><div class="kl">Backend</div><div class="kv" style="font-size:18px">🟢 Online</div></div>
+        <div class="kpi"><div class="kl">Groq</div><div class="kv" style="font-size:18px">${health.groq_configured ? '🟢 Connected' : '🟡 Key missing'}</div></div>
+        <div class="kpi"><div class="kl">Model</div><div class="kv" style="font-size:15px">${esc(health.model||'llama-3.3-70b-versatile')}</div></div>
+      </div>`
+    : '<div class="al al-err">Backend is not reachable. Make sure it is running via start.bat.</div>';
+
+  const schedHtml = (schedules||[]).map(s => {
+    const color = AGENTS[s.agent_id]?.color || '#4F46E5';
+    const lbl = {ceo:'CEO Intelligence Agent',saudi_market:'Saudi Market Intelligence',partner:'Global Partner Intelligence'}[s.agent_id] || s.agent_id;
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="acc" style="background:${color}"></div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px">${esc(lbl)}</div>
+      <div style="display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;align-items:end">
+        <div class="fg" style="margin:0">
+          <label class="fl">Cron (UTC)</label>
+          <input class="fi" id="cron-${s.agent_id}" value="${esc(s.cron)}" placeholder="0 4 * * *">
+        </div>
+        <div class="fg" style="margin:0">
+          <label class="fl">Next run (AST)</label>
+          <input class="fi" value="${s.next_run ? fmtTime(s.next_run) : 'Not scheduled'}" disabled>
+        </div>
+        <button class="btn btn-ind btn-sm" onclick="saveCron('${s.agent_id}')">Save</button>
+      </div>
+      <div style="margin-top:8px"><span class="badge ${s.enabled?'b-g':'b-x'}">${s.enabled?'🟢 Active':'⚪ Inactive'}</span></div>
+    </div>`;
+  }).join('') || '<div class="al al-info">No schedules loaded.</div>';
+
+  set('settings-out', `
+    <div class="st" style="margin-top:0">System Status</div>
+    ${healthHtml}
+    <hr class="dv">
+    <div class="st">Agent Schedules</div>
+    <div class="al al-info" style="margin-bottom:16px">Cron syntax is UTC. <code>0 4 * * *</code> = 7:00 AM Riyadh (AST = UTC+3) · <code>0 */6 * * *</code> = Every 6 hours</div>
+    ${schedHtml}
+    <hr class="dv">
+    <div class="st">Run History</div>
+    <div class="fg">
+      <label class="fl">Select Agent</label>
+      <select class="fi" id="hist-select" onchange="loadHistory()">
+        <option value="ceo">CEO Intelligence</option>
+        <option value="saudi_market">Saudi Market</option>
+        <option value="partner">Partner Intel</option>
+      </select>
+    </div>
+    <div id="hist-table"><div class="spin-wrap"><div class="spinner"></div></div></div>
+    <hr class="dv">
+    <div class="st">Danger Zone</div>
+    <div class="card" style="border-color:#FCA5A5">
+      <div style="font-size:14px;font-weight:700;color:#991B1B;margin-bottom:4px">Clear All Agent Data</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:14px">Permanently deletes all agent run history and alerts from the database. This cannot be undone.</div>
+      <div id="clear-msg"></div>
+      <button class="btn" style="background:#EF4444;color:#fff;box-shadow:0 2px 8px rgba(239,68,68,.3)" onclick="clearAllData()">🗑 Clear All Data</button>
+    </div>
+    <hr class="dv">
+    <details>
+      <summary style="cursor:pointer;font-size:13px;color:var(--tm);padding:8px 0">About Apex Command Center</summary>
+      <div class="card" style="margin-top:12px">
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px">Apex Command Center v1.0</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.7">
+          <b>CEO Intelligence Agent</b> (Layer 0) — Daily brief, priority actions, market signals<br>
+          <b>Saudi Market Intelligence</b> (Layer 1) — Tenders, enterprise signals, executive moves<br>
+          <b>Global Partner Intelligence</b> (Layer 1) — Funding rounds, GCC expansions, competitive threats<br><br>
+          <b>Stack:</b> FastAPI · SQLite · APScheduler · Groq (Llama 3.3 70B) · Vanilla JS SPA<br>
+          <b>Data sources:</b> Arab News, Saudi Gazette, TechCrunch, VentureBeat, Crunchbase News + NewsAPI
+        </div>
+      </div>
+    </details>
+  `);
+  loadHistory();
+}
+
+async function clearAllData() {
+  if (!confirm('Delete ALL agent runs and alerts? This cannot be undone.')) return;
+  const btn = document.querySelector('[onclick="clearAllData()"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Clearing…'; }
+  const result = await apiPost('/api/admin/clear-data');
+  const msg = document.getElementById('clear-msg');
+  if (result && result.status === 'cleared') {
+    if (msg) msg.innerHTML = `<div class="al al-ok" style="margin-bottom:12px">✅ Cleared — ${result.agent_runs_deleted} runs and ${result.alerts_deleted} alerts deleted.</div>`;
+    if (btn) { btn.disabled = false; btn.textContent = '🗑 Clear All Data'; }
+  } else {
+    if (msg) msg.innerHTML = `<div class="al al-err" style="margin-bottom:12px">❌ Failed: ${result?.error || 'Unknown error'}</div>`;
+    if (btn) { btn.disabled = false; btn.textContent = '🗑 Clear All Data'; }
+  }
+}
+
+async function saveCron(agentId) {
+  const input = document.getElementById(`cron-${agentId}`);
+  if (!input) return;
+  const result = await apiPost(`/api/schedules/${agentId}`, { key:'cron', value:input.value });
+  if (result && !result.error) {
+    const btn = input.closest('.card').querySelector('.btn-ind');
+    if (btn) { btn.textContent = '✅ Saved'; setTimeout(()=>{ btn.textContent='Save'; }, 2000); }
+  } else {
+    alert('Save failed: ' + (result?.error || 'Unknown error'));
+  }
+}
+
+async function loadHistory() {
+  const sel = document.getElementById('hist-select');
+  if (!sel) return;
+  const agentId = sel.value;
+  set('hist-table', `<div class="spin-wrap" style="padding:20px"><div class="spinner"></div></div>`);
+  const history = await apiGet(`/api/agents/${agentId}/history?limit=10`);
+  if (!history || history.length === 0) {
+    set('hist-table', `<div class="al al-info">No runs yet for this agent.</div>`);
+    return;
+  }
+  const rows = history.map(r => `
+    <tr>
+      <td>#${r.id}</td>
+      <td>${r.status === 'completed' ? '<span class="badge b-g">COMPLETED</span>' : r.status === 'failed' ? '<span class="badge b-r">FAILED</span>' : '<span class="badge b-x">'+esc(r.status?.toUpperCase())+'</span>'}</td>
+      <td>${esc((r.triggered_by||'').charAt(0).toUpperCase()+(r.triggered_by||'').slice(1))}</td>
+      <td>${fmtTime(r.started_at)}</td>
+      <td>${r.duration_seconds ? Math.round(r.duration_seconds)+'s' : '--'}</td>
+      <td style="color:var(--red)">${esc((r.error||'').slice(0,60)||'--')}</td>
+    </tr>`).join('');
+  set('hist-table', `
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Run</th><th>Status</th><th>Trigger</th><th>Started</th><th>Duration</th><th>Error</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`);
+}
+
+// ── Boot ──────────────────────────────────────────────────
+updateSidebar();
+setInterval(updateSidebar, 30000);
+route();
+</script>
+</body>
+</html>
